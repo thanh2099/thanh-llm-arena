@@ -9,6 +9,11 @@ VERSION 1.8.0 — GPT-6 Luna (Responses API) & Gemini 4 Argon (OpenCode Go)
 Date: 2026-12-30
 Revisions: c0eae83, 4454a13
 --------------------------------------------------------------------------------
+[2026-12-30 | Workspace Rules]
+- Added AGENTS.md workspace rule file enforcing automatic CHANGELOG.md,
+  changeLog.txt, and promptUsed.html updates on every commit, OpenCode Go
+  subscription endpoint defaults, and branding/security invariants.
+
 [Revision c0eae83 | 2026-12-30]
 - Switched GPT-6 Luna primary endpoint to OpenCode Go Responses API
   (https://opencode.ai/inference/go/openai/v1/responses) for direct Go

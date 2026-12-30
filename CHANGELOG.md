@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GPT-6 Luna (`4454a13`, `c0eae83`):** Added `gpt-6-luna` via OpenCode Go Responses API (`https://opencode.ai/inference/go/openai/v1/responses`) with new `openai-responses` streaming adapter and `parseOpenAIResponsesSSEData` parser supporting `response.output_text.delta` and reasoning summary deltas, plus automatic failover to OpenRouter (`openai/gpt-6-luna`) and OpenCode Go (`glm-5.3-flash`).
 - **Gemini 4 Argon (`c0eae83`):** Added `gemini-4-argon` via OpenCode Go Chat Completions API (`https://opencode.ai/inference/go/openai/v1/chat/completions`) with automatic failover to OpenRouter (`google/gemini-4-argon`) and OpenCode Go (`glm-5.3-flash`).
 - **Balance Failover Formatting (`4454a13`):** Added clean `402 BALANCE_EMPTY` failover reason formatting in `src/server/routes/chat.ts`.
+- **Workspace Rules (`AGENTS.md`):** Added persistent workspace rules enforcing automatic `CHANGELOG.md`, `changeLog.txt`, and `promptUsed.html` sync on every commit, OpenCode Go endpoint defaults, and security invariants.
 
 ---
 
