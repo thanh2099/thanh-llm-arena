@@ -30,6 +30,32 @@ export function parseOpenAISSEData(rawData: string): ParsedDelta[] {
   }
 }
 
+export function parseOpenAIResponsesSSEData(rawData: string): ParsedDelta[] {
+  const trimmed = rawData.trim();
+  if (!trimmed || trimmed === '[DONE]') return [];
+  try {
+    const json = JSON.parse(trimmed);
+    const type = json?.type;
+    const delta = json?.delta;
+    if (typeof type !== 'string' || typeof delta !== 'string' || delta.length === 0) {
+      return [];
+    }
+    if (
+      type === 'response.reasoning_summary_text.delta' ||
+      type === 'response.reasoning_text.delta' ||
+      type === 'response.reasoning.delta'
+    ) {
+      return [{ type: 'reasoning', delta }];
+    }
+    if (type === 'response.output_text.delta' || type === 'response.refusal.delta') {
+      return [{ type: 'text', delta }];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
 export function parseAnthropicSSEData(rawData: string): ParsedDelta[] {
   const trimmed = rawData.trim();
   if (!trimmed) return [];

@@ -14,6 +14,8 @@ describe('Model Catalog & Smart Router', () => {
       'qwen3.8-flash',
       'gemini-4-hydrogen',
       'kimi-k3',
+      'gpt-6-luna',
+      'gemini-helium',
       'gemini-image',
     ]);
   });
@@ -84,5 +86,27 @@ describe('Model Catalog & Smart Router', () => {
     );
     expect(route.resolvedModelId).toBe('gemini-image');
     expect(route.primary.protocol).toBe('openrouter-image');
+  });
+
+  it('routes gpt-6-luna to OpenCode Responses API with OpenRouter fallback', () => {
+    const route = resolveModelRoute('gpt-6-luna', 'Hello!', false, 'auto');
+    expect(route.resolvedModelId).toBe('gpt-6-luna');
+    expect(route.primary.provider).toBe('opencode-go');
+    expect(route.primary.protocol).toBe('openai-responses');
+    expect(route.primary.endpointUrl).toBe('https://opencode.ai/inference/openai/v1/responses');
+    expect(route.primary.targetModel).toBe('gpt-6-luna');
+    expect(route.fallbacks[0]?.provider).toBe('openrouter');
+    expect(route.fallbacks[0]?.targetModel).toBe('openai/gpt-6-luna');
+  });
+
+  it('routes gemini-helium to OpenCode Chat Completions API with OpenRouter fallback', () => {
+    const route = resolveModelRoute('gemini-helium', 'Hello!', false, 'auto');
+    expect(route.resolvedModelId).toBe('gemini-helium');
+    expect(route.primary.provider).toBe('opencode-go');
+    expect(route.primary.protocol).toBe('openai');
+    expect(route.primary.endpointUrl).toBe('https://opencode.ai/inference/openai/v1/chat/completions');
+    expect(route.primary.targetModel).toBe('gemini-helium');
+    expect(route.fallbacks[0]?.provider).toBe('openrouter');
+    expect(route.fallbacks[0]?.targetModel).toBe('google/gemini-helium');
   });
 });

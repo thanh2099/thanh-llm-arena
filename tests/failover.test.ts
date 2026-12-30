@@ -158,4 +158,43 @@ describe('Automatic Provider Failover', () => {
     expect(deltas).toEqual([{ type: 'text', delta: 'Red square' }]);
     fetchSpy.mockRestore();
   });
+
+  it('serializes OpenAI Responses API payload for gpt-6-luna and parses SSE deltas', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async () => {
+      const sseBody =
+        'event: response.reasoning_summary_text.delta\n' +
+        'data: {"type":"response.reasoning_summary_text.delta","delta":"Thinking..."}\n\n' +
+        'event: response.output_text.delta\n' +
+        'data: {"type":"response.output_text.delta","delta":"Hello from Luna!"}\n\n';
+      return new Response(sseBody, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    });
+
+    const deltas: Array<{ type: string; delta?: string; dataUrl?: string }> = [];
+    await invokeProviderStream(
+      {
+        provider: 'opencode-go',
+        protocol: 'openai-responses',
+        targetModel: 'gpt-6-luna',
+        endpointUrl: 'https://opencode.ai/inference/openai/v1/responses',
+      },
+      [{ role: 'user', content: 'Hello!' }],
+      { opencodeGo: 'oc_key', gemini: 'key', openrouter: 'key' },
+      (d) => deltas.push(d)
+    );
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(url).toBe('https://opencode.ai/inference/openai/v1/responses');
+    const parsedBody = JSON.parse(String(init?.body ?? '{}'));
+    expect(parsedBody).toEqual({
+      model: 'gpt-6-luna',
+      stream: true,
+      input: [{ role: 'user', content: 'Hello!' }],
+    });
+    expect(deltas).toEqual([
+      { type: 'reasoning', delta: 'Thinking...' },
+      { type: 'text', delta: 'Hello from Luna!' },
+    ]);
+    fetchSpy.mockRestore();
+  });
 });

@@ -8,11 +8,13 @@ export type ModelId =
   | 'qwen3.8-flash'
   | 'gemini-4-hydrogen'
   | 'kimi-k3'
+  | 'gpt-6-luna'
+  | 'gemini-helium'
   | 'gemini-image';
 
 export type ProviderId = 'opencode-go' | 'gemini' | 'openrouter';
 export type ProviderOverride = 'auto' | ProviderId;
-export type ProtocolFormat = 'openai' | 'anthropic' | 'gemini' | 'openrouter-image';
+export type ProtocolFormat = 'openai' | 'openai-responses' | 'anthropic' | 'gemini' | 'openrouter-image';
 
 export interface GeneratedImage {
   dataUrl: string;

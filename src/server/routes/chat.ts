@@ -163,6 +163,7 @@ function formatFailoverReason(rawMsg: string): string {
   const statusMatch = rawMsg.match(/^HTTP\s+(\d{3})/i);
   const status = statusMatch ? statusMatch[1] : '';
   if (/api_key_expired/i.test(rawMsg)) return `${status ? status + ' ' : ''}API_KEY_EXPIRED`;
+  if (/balance is empty|insufficient|payment|402/i.test(rawMsg)) return `${status ? status + ' ' : ''}BALANCE_EMPTY`;
   if (/high demand|UNAVAILABLE/i.test(rawMsg)) return `${status ? status + ' ' : ''}HIGH_DEMAND`;
   if (/rate.?limit|429/i.test(rawMsg)) return `${status ? status + ' ' : ''}RATE_LIMITED`;
   if (/timeout/i.test(rawMsg)) return 'RESPONSE_TIMEOUT';

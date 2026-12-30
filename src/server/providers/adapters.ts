@@ -3,6 +3,7 @@ import type { ProviderEndpointSpec } from '../config/models';
 import {
   parseAnthropicSSEData,
   parseGeminiSSEData,
+  parseOpenAIResponsesSSEData,
   parseOpenAISSEData,
   type ParsedDelta,
 } from './streamParsers';
@@ -200,6 +201,56 @@ export async function invokeProviderStream(
       throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 200)}`);
     }
     await consumeSSEStream(res, parseGeminiSSEData, onDelta);
+    return;
+  }
+
+  if (spec.protocol === 'openai-responses') {
+    const apiKey = spec.provider === 'opencode-go' ? keys.opencodeGo : keys.openrouter;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    };
+    if (spec.provider === 'opencode-go') {
+      headers['x-opencode-session'] = 'ses_thanhllm_arena_01';
+      headers['x-opencode-request'] = `req_${Date.now()}`;
+    } else {
+      headers['HTTP-Referer'] = 'http://localhost:5173';
+      headers['X-Title'] = 'ThanhLLM Arena';
+    }
+
+    const responsesInput = messages.map((m) => {
+      const images = (m.attachments ?? [])
+        .map(parseImageAttachment)
+        .filter((img): img is ParsedImageAttachment => img !== null);
+      const textBody = buildContentWithTextAttachments(m);
+      if (images.length > 0 && m.role === 'user') {
+        return {
+          role: m.role,
+          content: [
+            ...images.map((img) => ({ type: 'input_image', image_url: img.dataUrl })),
+            { type: 'input_text', text: textBody },
+          ],
+        };
+      }
+      return { role: m.role, content: textBody };
+    });
+
+    const res = await fetch(spec.endpointUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: spec.targetModel,
+        stream: true,
+        input: responsesInput,
+      }),
+      signal,
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errBody.slice(0, 200)}`);
+    }
+    await consumeSSEStream(res, parseOpenAIResponsesSSEData, onDelta);
     return;
   }
 

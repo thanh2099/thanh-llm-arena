@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseOpenAISSEData,
+  parseOpenAIResponsesSSEData,
   parseAnthropicSSEData,
   parseGeminiSSEData,
 } from '../src/server/providers/streamParsers';
@@ -72,5 +73,17 @@ describe('Multi-Protocol Stream Parsers', () => {
       { type: 'reasoning', delta: 'Thinking trace' },
       { type: 'text', delta: 'Final answer' },
     ]);
+  });
+
+  it('parses OpenAI Responses API output_text and reasoning deltas', () => {
+    const r1 = parseOpenAIResponsesSSEData(
+      JSON.stringify({ type: 'response.reasoning_summary_text.delta', delta: 'Planning...' })
+    );
+    expect(r1).toEqual([{ type: 'reasoning', delta: 'Planning...' }]);
+
+    const r2 = parseOpenAIResponsesSSEData(
+      JSON.stringify({ type: 'response.output_text.delta', delta: 'Hello from GPT-6 Luna!' })
+    );
+    expect(r2).toEqual([{ type: 'text', delta: 'Hello from GPT-6 Luna!' }]);
   });
 });
