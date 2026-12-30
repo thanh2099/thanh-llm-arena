@@ -264,14 +264,14 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     id: 'gpt-6-luna',
     name: 'GPT-6 Luna',
     badge: 'RESPONSES',
-    description: 'OpenAI GPT-6 Luna via OpenCode Responses API with OpenRouter fallback',
+    description: 'OpenAI GPT-6 Luna via OpenCode Go Responses API with OpenRouter fallback',
     supportsVision: true,
     supportsReasoning: true,
     primary: {
       provider: 'opencode-go',
       protocol: 'openai-responses',
       targetModel: 'gpt-6-luna',
-      endpointUrl: 'https://opencode.ai/inference/openai/v1/responses',
+      endpointUrl: 'https://opencode.ai/inference/go/openai/v1/responses',
     },
     fallbacks: [
       {
@@ -289,23 +289,23 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     ],
   },
   {
-    id: 'gemini-helium',
-    name: 'Gemini Helium',
-    badge: 'OPENCODE',
-    description: 'Google Gemini Helium via OpenCode Chat Completions API with OpenRouter fallback',
+    id: 'gemini-4-argon',
+    name: 'Gemini 4 Argon',
+    badge: 'OPENCODE GO',
+    description: 'Google Gemini 4 Argon via OpenCode Go Chat Completions API with OpenRouter fallback',
     supportsVision: true,
     supportsReasoning: true,
     primary: {
       provider: 'opencode-go',
       protocol: 'openai',
-      targetModel: 'gemini-helium',
-      endpointUrl: 'https://opencode.ai/inference/openai/v1/chat/completions',
+      targetModel: 'gemini-4-argon',
+      endpointUrl: 'https://opencode.ai/inference/go/openai/v1/chat/completions',
     },
     fallbacks: [
       {
         provider: 'openrouter',
         protocol: 'openai',
-        targetModel: 'google/gemini-helium',
+        targetModel: 'google/gemini-4-argon',
         endpointUrl: 'https://openrouter.ai/api/v1/chat/completions',
       },
       {

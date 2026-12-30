@@ -175,7 +175,7 @@ describe('Automatic Provider Failover', () => {
         provider: 'opencode-go',
         protocol: 'openai-responses',
         targetModel: 'gpt-6-luna',
-        endpointUrl: 'https://opencode.ai/inference/openai/v1/responses',
+        endpointUrl: 'https://opencode.ai/inference/go/openai/v1/responses',
       },
       [{ role: 'user', content: 'Hello!' }],
       { opencodeGo: 'oc_key', gemini: 'key', openrouter: 'key' },
@@ -184,7 +184,7 @@ describe('Automatic Provider Failover', () => {
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [url, init] = fetchSpy.mock.calls[0];
-    expect(url).toBe('https://opencode.ai/inference/openai/v1/responses');
+    expect(url).toBe('https://opencode.ai/inference/go/openai/v1/responses');
     const parsedBody = JSON.parse(String(init?.body ?? '{}'));
     expect(parsedBody).toEqual({
       model: 'gpt-6-luna',

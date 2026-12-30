@@ -9,7 +9,7 @@ export type ModelId =
   | 'gemini-4-hydrogen'
   | 'kimi-k3'
   | 'gpt-6-luna'
-  | 'gemini-helium'
+  | 'gemini-4-argon'
   | 'gemini-image';
 
 export type ProviderId = 'opencode-go' | 'gemini' | 'openrouter';
