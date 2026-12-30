@@ -453,7 +453,7 @@ Adhere strictly to an editorial, typography-driven, dark aesthetic inspired by t
   * Height: 56px (50px on mobile <= 768px).
   * Left Cluster: Mobile hamburger button (☰), "● LIVE ARENA" emerald badge, "NET: OPENCODE · GEMINI · OPENROUTER".
   * Center Cluster (Top Middle): Brand monogram [T], bold "Thanh'S LLM Arena", subtitle "ENTERPRISE MULTI-MODEL EVALUATION // DIRECT". Clickable to open admin modal.
-  * Right Cluster: "MODELS: 6 ACTIVE + AUTO" pill, and "🔒 ADMIN" / "● SETTINGS" button.
+  * Right Cluster: "MODELS: 11 ACTIVE + AUTO" pill (dynamic count from MODEL_CATALOG), and "🔒 ADMIN" / "● SETTINGS" button.
 - Hero Landing Page:
   * Container: max-width min(94vw, 1400px), flex-column, centered.
   * Title: "What would you like to do?" (Instrument Serif).
@@ -475,24 +475,32 @@ Adhere strictly to an editorial, typography-driven, dark aesthetic inspired by t
     3. Toolbar: + attachment button, ⚔ DIRECT mode pill, ⚡ Model Selector dropdown with provider routing override chips (Auto, OpenCode Go, OpenRouter, Gemini), and → send / ■ STOP button.
 
 ### 4. MODEL CATALOG & MULTI-PROTOCOL PARSERS
-Support 7 model options routed across 3 providers:
-1. "auto": Intelligent heuristic router (routes coding/system queries to deepseek, creative to gemini, concise to glm).
+Support 12 model options (11 active models + Auto) routed across 3 providers (OpenCode Go, Google Gemini, OpenRouter):
+1. "auto": Intelligent heuristic router (routes image-gen prompts to gemini-image, vision prompts to gemini-3.8-flash, coding/system queries to deepseek-v4.1-flash, general & reasoning prompts to glm-5.3-flash).
 2. "beam-free": Primary OpenCode Go (openai protocol, beam-free), Fallback OpenRouter (reflection/beam-1.0-501b-a23b).
-3. "deepseek-v4.1-flash": Primary OpenCode Go (openai protocol, deepseek-v4.1-flash), Fallback OpenRouter (deepseek/deepseek-v4.1-flash).
+3. "deepseek-v4.1-flash": Primary OpenCode Go (openai protocol, deepseek-v4.1-flash), Fallbacks OpenRouter (deepseek/deepseek-v4.1-flash), OpenCode Go (glm-5.3-flash).
 4. "glm-5.3-flash": Primary OpenCode Go (openai protocol, glm-5.3-flash), Fallback OpenRouter (z-ai/glm-5.3-flash).
-5. "space-bunny": Primary OpenCode Go (openai protocol, space-bunny), Fallback OpenRouter (deepseek/deepseek-v4.1-flash).
-6. "gemini-3.8-flash": Primary Gemini (gemini protocol, gemini-3.8-flash), Fallback OpenRouter (google/gemini-3.8-flash).
-7. "qwen3.8-flash": Primary OpenCode Go (anthropic protocol, qwen3.8-flash), Fallback OpenRouter (qwen/qwen3.8-flash).
+5. "space-bunny": Primary OpenCode Go (openai protocol, minimax-m3.1-flash-free), Fallbacks OpenRouter (deepseek/deepseek-v4.1-flash), OpenCode Go (glm-5.3-flash).
+6. "gemini-3.8-flash": Primary Gemini (gemini protocol, gemini-3.8-flash), Fallbacks OpenRouter (google/gemini-3.8-flash), OpenCode Go (qwen3.8-flash, glm-5.3-flash).
+7. "qwen3.8-flash": Primary OpenCode Go (anthropic protocol, qwen3.8-flash), Fallbacks OpenRouter (qwen/qwen3.8-flash), OpenCode Go (glm-5.3-flash).
+8. "gemini-4-hydrogen": Primary OpenRouter (openai protocol, google/gemini-4-hydrogen), Fallbacks Gemini (gemini-3.8-flash), OpenCode Go (glm-5.3-flash).
+9. "kimi-k3": Primary OpenRouter (openai protocol, moonshotai/kimi-k3), Fallback OpenCode Go (glm-5.3-flash).
+10. "gpt-6-luna": Primary OpenCode Go Responses API (openai-responses protocol, https://opencode.ai/inference/go/openai/v1/responses, gpt-6-luna), Fallbacks OpenRouter (openai/gpt-6-luna), OpenCode Go (glm-5.3-flash).
+11. "gemini-4-argon": Primary OpenCode Go (openai protocol, https://opencode.ai/inference/go/openai/v1/chat/completions, gemini-4-argon), Fallbacks OpenRouter (google/gemini-4-argon), OpenCode Go (glm-5.3-flash).
+12. "gemini-image": Primary OpenRouter Image Gen (openrouter-image protocol, modalities: ['image', 'text'], google/gemini-3.1-flash-lite-image), Fallbacks google/gemini-3.1-flash-image, google/gemini-2.5-flash-image. Renders inline with [DOWNLOAD] and [OPEN] actions.
 
-Multi-Protocol Parsers:
-- parseOpenAISSEData: Extracts delta.reasoning_content (as reasoning) and delta.content (as text).
+Multi-Protocol Parsers & Adapters:
+- parseOpenAISSEData: Extracts delta.reasoning_content, delta.reasoning, delta.reasoning_details (as reasoning) and delta.content (as text).
+- parseOpenAIResponsesSSEData: Extracts response.reasoning_summary_text.delta / response.reasoning_text.delta (as reasoning) and response.output_text.delta (as text) for OpenAI Responses API (/v1/responses).
 - parseAnthropicSSEData: Extracts content_block_delta with delta.type == 'thinking_delta' (as reasoning) and 'text_delta' (as text).
 - parseGeminiSSEData: Extracts candidates[0].content.parts[] where part.thought == true (as reasoning) and normal text parts (as text).
+- openrouter-image adapter: Sends modalities: ['image', 'text'] and emits SSE { type: 'image', dataUrl, alt } events alongside optional text/reasoning.
 
-Failover Engine:
-- If primary provider fails (HTTP 401, 429, 500, stream timeout, or empty body), immediately emits an SSE event:
-  { type: "failover", from: "opencode-go", to: "openrouter", reason: "401 API_KEY_EXPIRED" }
-- Automatically cascades to next candidate in line without crashing or dropping user message.
+Performance, Failover & Export Engine:
+- 24/7 Render self-keepalive pings RENDER_EXTERNAL_URL/api/health every 12 minutes; browser preconnects and pings /api/health on load + every 4 minutes.
+- 10-minute in-memory Endpoint Circuit Breaker skips failed/timed-out endpoints with 0ms delay.
+- Fast first-token timeout (2.8s text, 12s vision, 45s image-gen) cascades automatically across fallbacks and emits { type: "failover", from, to, reason }.
+- Built-in turn and full-thread exporter (exporter.ts) for [COPY], [SAVE .TXT], and standalone [SAVE .HTML] reports with embedded images and thinking traces.
 
 ### 5. SECURITY & PASSKEY AUTHENTICATION
 - Passkey: "thanh2099"
@@ -674,9 +682,9 @@ Failover Engine:
 
     <!-- Section 3: Model Matrix & Failover -->
     <section class="spec-section">
-      <h2>3. 7-Model Catalog & Multi-Protocol Streaming Proxy</h2>
+      <h2>3. 12-Model Catalog &amp; Multi-Protocol Streaming Proxy</h2>
       <p>
-        The backend acts as an omni-protocol translation proxy. It transforms varying streaming formats into unified client Server-Sent Events.
+        The backend acts as an omni-protocol translation proxy. It transforms varying streaming and image-generation formats into unified client Server-Sent Events with a 10-minute endpoint circuit breaker.
       </p>
 
       <div class="table-wrap">
@@ -685,15 +693,15 @@ Failover Engine:
             <tr>
               <th>Model ID</th>
               <th>Display Name</th>
-              <th>Primary Provider & Protocol</th>
-              <th>Fallback Provider & Model</th>
+              <th>Primary Provider &amp; Protocol</th>
+              <th>Fallback Provider &amp; Model</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>auto</code></td>
               <td>Auto (Direct)</td>
-              <td>Dynamic Heuristic Router</td>
+              <td>Dynamic Heuristic Router (Text, Code, Vision &amp; Image Gen)</td>
               <td>Automatic Provider Failover</td>
             </tr>
             <tr>
@@ -706,7 +714,7 @@ Failover Engine:
               <td><code>deepseek-v4.1-flash</code></td>
               <td>DeepSeek V4.1 Flash</td>
               <td>OpenCode Go (OpenAI protocol)</td>
-              <td>OpenRouter (<code>deepseek/deepseek-v4.1-flash</code>)</td>
+              <td>OpenRouter (<code>deepseek/deepseek-v4.1-flash</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
             </tr>
             <tr>
               <td><code>glm-5.3-flash</code></td>
@@ -717,20 +725,50 @@ Failover Engine:
             <tr>
               <td><code>space-bunny</code></td>
               <td>Space Bunny</td>
-              <td>OpenCode Go (OpenAI protocol)</td>
-              <td>OpenRouter (<code>deepseek/deepseek-v4.1-flash</code>)</td>
+              <td>OpenCode Go (<code>minimax-m3.1-flash-free</code>)</td>
+              <td>OpenRouter (<code>deepseek/deepseek-v4.1-flash</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
             </tr>
             <tr>
               <td><code>gemini-3.8-flash</code></td>
               <td>Gemini 3.8 Flash</td>
               <td>Google Gemini (Gemini REST protocol)</td>
-              <td>OpenRouter (<code>google/gemini-3.8-flash</code>)</td>
+              <td>OpenRouter (<code>google/gemini-3.8-flash</code>), OpenCode Go (<code>qwen3.8-flash</code>, <code>glm-5.3-flash</code>)</td>
             </tr>
             <tr>
               <td><code>qwen3.8-flash</code></td>
               <td>Qwen 3.8 Flash</td>
               <td>OpenCode Go (Anthropic protocol)</td>
-              <td>OpenRouter (<code>qwen/qwen3.8-flash</code>)</td>
+              <td>OpenRouter (<code>qwen/qwen3.8-flash</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
+            </tr>
+            <tr>
+              <td><code>gemini-4-hydrogen</code></td>
+              <td>Gemini 4 Hydrogen</td>
+              <td>OpenRouter (OpenAI protocol, <code>google/gemini-4-hydrogen</code>)</td>
+              <td>Gemini (<code>gemini-3.8-flash</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
+            </tr>
+            <tr>
+              <td><code>kimi-k3</code></td>
+              <td>Kimi K3</td>
+              <td>OpenRouter (OpenAI protocol, <code>moonshotai/kimi-k3</code>)</td>
+              <td>OpenCode Go (<code>glm-5.3-flash</code>)</td>
+            </tr>
+            <tr>
+              <td><code>gpt-6-luna</code></td>
+              <td>GPT-6 Luna</td>
+              <td>OpenCode Go (OpenAI Responses API <code>/v1/responses</code>)</td>
+              <td>OpenRouter (<code>openai/gpt-6-luna</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
+            </tr>
+            <tr>
+              <td><code>gemini-4-argon</code></td>
+              <td>Gemini 4 Argon</td>
+              <td>OpenCode Go (OpenAI Chat Completions API)</td>
+              <td>OpenRouter (<code>google/gemini-4-argon</code>), OpenCode Go (<code>glm-5.3-flash</code>)</td>
+            </tr>
+            <tr>
+              <td><code>gemini-image</code></td>
+              <td>Gemini 3.1 Image Gen</td>
+              <td>OpenRouter Image (<code>google/gemini-3.1-flash-lite-image</code>)</td>
+              <td>OpenRouter (<code>google/gemini-3.1-flash-image</code>, <code>google/gemini-2.5-flash-image</code>)</td>
             </tr>
           </tbody>
         </table>
@@ -738,9 +776,11 @@ Failover Engine:
 
       <h3>Streaming Protocol Parsers (streamParsers.ts)</h3>
       <ul>
-        <li><strong>OpenAI Protocol:</strong> Parses <code>choices[0].delta.reasoning_content</code> as reasoning deltas and <code>choices[0].delta.content</code> as prose text.</li>
+        <li><strong>OpenAI Chat Protocol:</strong> Parses <code>choices[0].delta.reasoning_content</code> / <code>reasoning_details</code> as reasoning deltas and <code>choices[0].delta.content</code> as prose text.</li>
+        <li><strong>OpenAI Responses Protocol:</strong> Parses <code>response.reasoning_summary_text.delta</code> / <code>response.reasoning_text.delta</code> as reasoning traces and <code>response.output_text.delta</code> as prose text.</li>
         <li><strong>Anthropic Protocol:</strong> Parses <code>content_block_delta</code> with <code>delta.type === 'thinking_delta'</code> as reasoning traces and <code>'text_delta'</code> as prose text.</li>
         <li><strong>Gemini Protocol:</strong> Iterates <code>candidates[0].content.parts[]</code> checking <code>part.thought === true</code> for reasoning traces and standard <code>part.text</code> for prose text.</li>
+        <li><strong>OpenRouter Image Protocol:</strong> Calls Chat Completions with <code>modalities: ['image', 'text']</code> and emits base64 <code>dataUrl</code> image events for inline preview and download.</li>
       </ul>
     </section>
 

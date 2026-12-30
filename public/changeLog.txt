@@ -5,6 +5,74 @@ Production Backend: https://thanh-llm-arena.onrender.com
 ================================================================================
 
 --------------------------------------------------------------------------------
+VERSION 1.8.0 — GPT-6 Luna (Responses API) & Gemini 4 Argon (OpenCode Go)
+Date: 2026-12-30
+Revisions: c0eae83, 4454a13
+--------------------------------------------------------------------------------
+[Revision c0eae83 | 2026-12-30]
+- Switched GPT-6 Luna primary endpoint to OpenCode Go Responses API
+  (https://opencode.ai/inference/go/openai/v1/responses) for direct Go
+  subscription execution (HTTP 200 OK verified).
+- Replaced Gemini Helium with Gemini 4 Argon (gemini-4-argon) on OpenCode Go
+  Chat Completions API (https://opencode.ai/inference/go/openai/v1/chat/completions)
+  with OpenRouter fallback (google/gemini-4-argon) and OpenCode Go fallback
+  (glm-5.3-flash).
+- Updated unit tests across tests/models.test.ts and tests/failover.test.ts
+  (23/23 tests passing).
+
+[Revision 4454a13 | 2026-12-30]
+- Added openai-responses protocol format in src/shared/types.ts,
+  src/server/providers/adapters.ts, and parseOpenAIResponsesSSEData in
+  src/server/providers/streamParsers.ts supporting response.output_text.delta,
+  response.reasoning_summary_text.delta, response.reasoning_text.delta, and
+  input_image attachments.
+- Added GPT-6 Luna (gpt-6-luna) with OpenRouter fallback (openai/gpt-6-luna)
+  and clean 402 BALANCE_EMPTY failover reason formatting.
+
+--------------------------------------------------------------------------------
+VERSION 1.7.0 — Native Image Generation (Gemini 3.1 Image Gen)
+Date: 2026-11-20
+Revision: bd2d8cb
+--------------------------------------------------------------------------------
+[Revision bd2d8cb | 2026-11-20]
+- Added Gemini 3.1 Image Gen (gemini-image) using new openrouter-image protocol
+  (modalities: ['image', 'text']) backed by google/gemini-3.1-flash-lite-image
+  with fallbacks to google/gemini-3.1-flash-image and google/gemini-2.5-flash-image.
+- Added isImageGenerationPrompt() smart detector in src/server/config/models.ts
+  to automatically route image creation prompts to gemini-image while keeping
+  code/HTML/CSS/SVG prompts on coding models.
+- Extended image generation failover timeout to 45s in src/server/routes/chat.ts.
+- Added inline generated image cards in MessageItem.tsx with [DOWNLOAD] and
+  [OPEN] actions, HTML export embedding in exporter.ts, and localStorage quota
+  guards in storage.ts.
+
+--------------------------------------------------------------------------------
+VERSION 1.6.0 — Kimi K3, Gemini 4 Hydrogen, Exports & Vision Fixes
+Date: 2026-11-02 to 2026-11-14
+Revisions: bf3ed4b, 39424c0, eecef92, bd944e0, 231b3d5
+--------------------------------------------------------------------------------
+[Revision bf3ed4b | 2026-11-14]
+- Removed Netlify-only public/_redirects for Cloudflare Pages/Workers
+  compatibility (API routing handled by netlify.toml and client apiConfig.ts).
+
+[Revision 39424c0 | 2026-11-14]
+- Added Kimi K3 (moonshotai/kimi-k3) via OpenRouter with OpenCode Go fallback.
+
+[Revision eecef92 | 2026-11-14]
+- Added Gemini 4 Hydrogen (google/gemini-4-hydrogen) via OpenRouter with
+  thinking traces support (reasoning_details parsing).
+
+[Revision bd944e0 | 2026-11-05]
+- Added src/client/lib/exporter.ts enabling [COPY], [SAVE .TXT], and standalone
+  [SAVE .HTML] exports for individual turns and full threads (including
+  collapsible thinking traces and Light/Dark toggle).
+
+[Revision 231b3d5 | 2026-11-02]
+- Fixed image attachment serialization across Anthropic, OpenAI, and Gemini
+  vision routes, added canvas normalization in AntigravityComposer.tsx, and
+  auto-rerouted non-vision models to gemini-3.8-flash when images are attached.
+
+--------------------------------------------------------------------------------
 VERSION 1.5.0 — Latency, Cold-Start & Streaming Performance Optimization
 Date: 2026-10-26
 Revisions: 20b5a2f, 9579134

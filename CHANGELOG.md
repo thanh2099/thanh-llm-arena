@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.0] - 2026-12-30
+
+### Added
+- **GPT-6 Luna (`4454a13`, `c0eae83`):** Added `gpt-6-luna` via OpenCode Go Responses API (`https://opencode.ai/inference/go/openai/v1/responses`) with new `openai-responses` streaming adapter and `parseOpenAIResponsesSSEData` parser supporting `response.output_text.delta` and reasoning summary deltas, plus automatic failover to OpenRouter (`openai/gpt-6-luna`) and OpenCode Go (`glm-5.3-flash`).
+- **Gemini 4 Argon (`c0eae83`):** Added `gemini-4-argon` via OpenCode Go Chat Completions API (`https://opencode.ai/inference/go/openai/v1/chat/completions`) with automatic failover to OpenRouter (`google/gemini-4-argon`) and OpenCode Go (`glm-5.3-flash`).
+- **Balance Failover Formatting (`4454a13`):** Added clean `402 BALANCE_EMPTY` failover reason formatting in `src/server/routes/chat.ts`.
+
+---
+
+## [1.7.0] - 2026-11-20
+
+### Added
+- **Image Generation (`bd2d8cb`):** Added **Gemini 3.1 Image Gen** (`gemini-image`) backed by OpenRouter's `google/gemini-3.1-flash-lite-image` with automatic failover to `google/gemini-3.1-flash-image` and `google/gemini-2.5-flash-image`.
+- **Auto Image-Prompt Routing (`bd2d8cb`):** Added `isImageGenerationPrompt()` so image creation prompts automatically route to `gemini-image` (while keeping HTML/CSS/SVG/code prompts on coding models).
+- **Inline Image Preview, Download & Export (`bd2d8cb`):** Generated images render inline with `[DOWNLOAD .JPG]` and `[OPEN]` buttons, embed in `.html` exports, and use a `localStorage` quota guard to prevent storage overflow.
+
+---
+
+## [1.6.0] - 2026-11-14
+
+### Added
+- **Kimi K3 & Gemini 4 Hydrogen (`39424c0`, `eecef92`):** Added `kimi-k3` (`moonshotai/kimi-k3`) and `gemini-4-hydrogen` (`google/gemini-4-hydrogen`) via OpenRouter with thinking trace support.
+- **Plain Text & HTML Export (`bd944e0`):** Added `[COPY]`, `[SAVE .TXT]`, and `[SAVE .HTML]` export for single turns and full threads including reasoning traces (`src/client/lib/exporter.ts`).
+
+### Fixed
+- **Multimodal Image Attachments (`231b3d5`):** Fixed image attachment serialization across Anthropic, OpenAI, and Gemini vision routes and auto-rerouting of non-vision models.
+- **Cloudflare Pages/Workers Compatibility (`bf3ed4b`):** Removed Netlify-only `public/_redirects` in favor of `netlify.toml` + runtime `apiConfig.ts`.
+
+---
+
 ## [1.5.0] - 2026-10-26
 
 ### Added
